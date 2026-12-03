@@ -14,6 +14,12 @@ namespace PageOpsSdk
         public string WaitUntil { get; set; }
         public int? DelayMs { get; set; }
         public string Selector { get; set; }
+        public bool? AutoScroll { get; set; }
+        public string Locale { get; set; }
+        public string TimezoneId { get; set; }
+        public float? DeviceScaleFactor { get; set; }
+        public bool? IsMobile { get; set; }
+        public bool? HasTouch { get; set; }
         public Dictionary<string, string> Headers { get; set; }
         public List<Cookie> Cookies { get; set; }
         public string Javascript { get; set; }

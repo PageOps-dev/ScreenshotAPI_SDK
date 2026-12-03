@@ -7,6 +7,13 @@ namespace PageOpsSdk
 {
     public class PageOpsClient
     {
+        private static readonly JsonSerializerOptions JsonOptions = new()
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            PropertyNameCaseInsensitive = true,
+            DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+        };
+
         private readonly HttpClient _httpClient;
         private readonly string _apiKey;
         private const string DefaultApiBaseUrl = "https://api.page-ops.com/api/v1";
@@ -30,7 +37,7 @@ namespace PageOpsSdk
 
         public async Task<ScreenshotResponse> CreateScreenshotAsync(ScreenshotRequest request)
         {
-            var json = JsonSerializer.Serialize(request);
+            var json = JsonSerializer.Serialize(request, JsonOptions);
             var content = new StringContent(json, Encoding.UTF8, "application/json");
 
             var response = await _httpClient.PostAsync($"{_apiBaseUrl}/screenshots", content);
@@ -41,7 +48,7 @@ namespace PageOpsSdk
                 throw new PageOpsException($"API error: {response.StatusCode} - {responseContent}");
             }
 
-            return JsonSerializer.Deserialize<ScreenshotResponse>(responseContent);
+            return JsonSerializer.Deserialize<ScreenshotResponse>(responseContent, JsonOptions);
         }
 
         public async Task<ScreenshotResponse> GetScreenshotStatusAsync(string jobId)
@@ -54,7 +61,7 @@ namespace PageOpsSdk
                 throw new PageOpsException($"API error: {response.StatusCode} - {responseContent}");
             }
 
-            return JsonSerializer.Deserialize<ScreenshotResponse>(responseContent);
+            return JsonSerializer.Deserialize<ScreenshotResponse>(responseContent, JsonOptions);
         }
     }
 }

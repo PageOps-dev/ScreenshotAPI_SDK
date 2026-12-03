@@ -1,10 +1,11 @@
 {
   "name": "pageops-sdk",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "PageOps Screenshot API SDK for Node.js",
   "main": "index.js",
   "scripts": {
-    "test": "node test.js"
+    "test": "node --test",
+    "example": "node test.js"
   },
   "keywords": [
     "pageops",
@@ -12,7 +13,7 @@
     "api",
     "sdk"
   ],
-  "author": "PageOps",
+  "author": "PageOps <helpdesk@page-ops.com>",
   "license": "MIT",
   "dependencies": {
     "axios": "^1.6.0"

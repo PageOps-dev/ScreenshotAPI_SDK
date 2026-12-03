@@ -17,6 +17,7 @@ PageOps provides powerful screenshot capabilities for web pages. These official 
 - 🎨 **Custom Styling** - Inject custom CSS and JavaScript
 - 🔧 **Flexible Options** - Full-page capture, viewport settings, element selection, and more
 - 🌐 **Proxy Support** - Route requests through custom proxies
+- 🔔 **Webhooks** - Receive job events and verify delivery signatures
 
 ## Available SDKs
 
@@ -40,14 +41,19 @@ using PageOpsSdk;
 
 var client = new PageOpsClient("your-api-key");
 
-var request = new ScreenshotRequest("https://example.com")
+var request = new ScreenshotRequest
 {
+    Url = "https://example.com",
     FullPage = true,
     Format = "png"
 };
 
-var result = await client.CreateScreenshotAsync(request);
-Console.WriteLine($"Screenshot URL: {result.Url}");
+var job = await client.CreateScreenshotAsync(request);
+Console.WriteLine($"JobId: {job.JobId}, Status: {job.Status}");
+
+// Async mode: poll until the job finishes, then read the result URL
+var status = await client.GetScreenshotStatusAsync(job.JobId);
+Console.WriteLine($"Screenshot URL: {status.Result?.Url}");
 ```
 
 See [`dotnet-sdk/`](dotnet-sdk/) for more details and examples.
@@ -68,8 +74,12 @@ const request = new ScreenshotRequest('https://example.com', {
   format: 'png'
 });
 
-const result = await client.createScreenshot(request);
-console.log('Screenshot URL:', result.url);
+const job = await client.createScreenshot(request);
+console.log('JobId:', job.jobId, 'Status:', job.status);
+
+// Async mode: poll until the job finishes, then read the result URL
+const status = await client.getScreenshotStatus(job.jobId);
+console.log('Screenshot URL:', status.result && status.result.url);
 ```
 
 See [`node-sdk/`](node-sdk/) for more details and examples.
@@ -91,8 +101,12 @@ request = ScreenshotRequest(
     format="png"
 )
 
-result = client.create_screenshot(request)
-print(f"Screenshot URL: {result.url}")
+job = client.create_screenshot(request)
+print(f"JobId: {job.job_id}, Status: {job.status}")
+
+# Async mode: poll until the job finishes, then read the result URL
+status = client.get_screenshot_status(job.job_id)
+print(f"Screenshot URL: {status.result.url if status.result else None}")
 ```
 
 See [`python-sdk/`](python-sdk/) for more details and examples.
@@ -119,29 +133,79 @@ All SDKs support the following options:
 |--------|-------------|------|
 | `url` | Target URL to capture | `string` |
 | `mode` | Execution mode (`sync` or `async`) | `string` |
-| `timeoutMs` | Maximum wait time in milliseconds | `number` |
+| `timeoutMs` | Maximum wait time in milliseconds (required for `sync`) | `number` |
 | `fullPage` | Capture full page or viewport only | `boolean` |
-| `viewport` | Browser viewport dimensions | `object` |
+| `viewport` | Browser viewport dimensions (`width`, `height`) | `object` |
 | `format` | Image format (`png`, `jpeg`, `webp`) | `string` |
 | `quality` | Image quality (1-100) | `number` |
+| `autoScroll` | Auto-scroll the page before capture | `boolean` |
 | `waitUntil` | When to consider page loaded | `string` |
 | `delayMs` | Delay after page load before capture | `number` |
 | `selector` | CSS selector to capture specific element | `string` |
 | `headers` | Custom HTTP headers | `object` |
-| `cookies` | Custom cookies | `array` |
+| `cookies` | Custom cookies (`name`, `value`, `domain`, `path`, `secure`, `httpOnly`, `sameSite`, `expires`) | `array` |
 | `javascript` | JavaScript to inject | `string` |
 | `css` | CSS to inject | `string` |
 | `device` | Device to emulate | `string` |
+| `strictDevice` | Fail if the device preset is unknown | `boolean` |
 | `colorScheme` | Color scheme (`light`, `dark`, `no-preference`) | `string` |
-| `proxy` | Proxy configuration | `object` |
+| `locale` | Browser locale (e.g. `en-US`) | `string` |
+| `timezoneId` | IANA timezone (e.g. `America/New_York`) | `string` |
+| `deviceScaleFactor` | Device scale factor (1-2) | `number` |
+| `isMobile` | Emulate a mobile device | `boolean` |
+| `hasTouch` | Emulate touch support | `boolean` |
+| `proxy` | Proxy configuration | `string` |
+| `trace` | Capture a Playwright trace | `boolean` |
+| `har` | Capture a HAR file | `boolean` |
+| `returnDom` | Return the rendered DOM | `boolean` |
+| `returnNetwork` | Return captured network activity | `boolean` |
+| `priority` | Queue priority hint | `number` |
+
+## Webhooks
+
+Configure a webhook endpoint in the Console to receive `screenshot.created`, `screenshot.completed`, and `screenshot.failed` events. Each delivery is sent as an HTTP POST with an `X-PageOps-Signature` header of the form `t={unixSeconds},v1={hmacSha256Hex}`, computed as HMAC-SHA256 over `"{t}.{rawBody}"` using your endpoint secret (`whsec_...`).
+
+All SDKs ship a signature verification helper — always verify the **raw, unparsed** request body:
+
+### .NET
+
+```csharp
+var ok = WebhookSignature.Verify(rawBody, Request.Headers["X-PageOps-Signature"], secret);
+if (ok)
+{
+    var evt = WebhookEvent.Parse(rawBody); // evt.Id / evt.Type / evt.Data
+}
+```
+
+### Node.js
+
+```javascript
+const { verifyWebhookSignature, WebhookEventTypes } = require('pageops-sdk');
+
+const ok = verifyWebhookSignature(rawBody, req.headers['x-pageops-signature'], secret);
+```
+
+### Python
+
+```python
+from pageops_sdk import verify_signature, WebhookEventTypes
+
+ok = verify_signature(raw_body, request.headers["X-PageOps-Signature"], secret)
+```
 
 ## Examples
 
 Each SDK directory contains example projects demonstrating usage:
 
 - **.NET**: [`dotnet-sdk/PageOpsSdkExample/`](dotnet-sdk/PageOpsSdkExample/)
-- **Node.js**: [`node-sdk/test.js`](node-sdk/test.js)
+- **Node.js**: [`node-sdk/test.js`](node-sdk/test.js) (`npm run example`)
 - **Python**: [`python-sdk/test.py`](python-sdk/test.py)
+
+## Tests
+
+- **.NET**: `cd dotnet-sdk && dotnet test PageOpsSdk.sln`
+- **Node.js**: `cd node-sdk && npm test`
+- **Python**: `cd python-sdk && python -m unittest discover tests`
 
 ## Contributing
 
@@ -154,9 +218,9 @@ All SDKs are released under the [MIT License](LICENSE).
 ## Support
 
 - **Website**: [https://app.page-ops.com](https://app.page-ops.com)
-- **Issues**: [GitHub Issues](https://github.com/your-org/pageops-sdks/issues)
-- **Email**: support@page-ops.com
+- **Issues**: [GitHub Issues](https://github.com/PageOps-dev/ScreenshotAPI_SDK/issues)
+- **Email**: helpdesk@page-ops.com
 
 ---
 
-© 2024 PageOps. All rights reserved.
+© 2026 PageOps. All rights reserved.
