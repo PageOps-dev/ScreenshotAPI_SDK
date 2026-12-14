@@ -146,8 +146,7 @@ All SDKs support the following options:
 | `cookies` | Custom cookies (`name`, `value`, `domain`, `path`, `secure`, `httpOnly`, `sameSite`, `expires`) | `array` |
 | `javascript` | JavaScript to inject | `string` |
 | `css` | CSS to inject | `string` |
-| `device` | Device to emulate | `string` |
-| `strictDevice` | Fail if the device preset is unknown | `boolean` |
+| `device` | Device preset (`desktop`, `iphone`, `ipad`, `pixel`); unknown values are rejected with 400 | `string` |
 | `colorScheme` | Color scheme (`light`, `dark`, `no-preference`) | `string` |
 | `locale` | Browser locale (e.g. `en-US`) | `string` |
 | `timezoneId` | IANA timezone (e.g. `America/New_York`) | `string` |

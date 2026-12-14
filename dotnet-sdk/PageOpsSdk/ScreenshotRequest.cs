@@ -23,7 +23,6 @@ namespace PageOpsSdk
         public string Javascript { get; set; }
         public string Css { get; set; }
         public string Device { get; set; }
-        public bool? StrictDevice { get; set; }
         public string ColorScheme { get; set; }
         public string Proxy { get; set; }
         public bool? Trace { get; set; }

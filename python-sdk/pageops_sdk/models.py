@@ -47,7 +47,7 @@ class ScreenshotRequest:
                  viewport=None, format=None, quality=None, wait_until=None, 
                  delay_ms=None, selector=None, auto_scroll=None, headers=None,
                  cookies=None, javascript=None, css=None, device=None,
-                 strict_device=None, color_scheme=None, locale=None,
+                 color_scheme=None, locale=None,
                  timezone_id=None, device_scale_factor=None,
                  proxy=None, trace=None, har=None,
                  return_dom=None, return_network=None, priority=None):
@@ -67,7 +67,6 @@ class ScreenshotRequest:
         self.javascript = javascript
         self.css = css
         self.device = device
-        self.strict_device = strict_device
         self.color_scheme = color_scheme
         self.locale = locale
         self.timezone_id = timezone_id
@@ -112,8 +111,6 @@ class ScreenshotRequest:
             data["css"] = self.css
         if self.device is not None:
             data["device"] = self.device
-        if self.strict_device is not None:
-            data["strictDevice"] = self.strict_device
         if self.color_scheme is not None:
             data["colorScheme"] = self.color_scheme
         if self.locale is not None:

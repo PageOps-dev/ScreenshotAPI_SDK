@@ -52,7 +52,6 @@ class ScreenshotRequest {
     this.javascript = options.javascript;
     this.css = options.css;
     this.device = options.device;
-    this.strictDevice = options.strictDevice;
     this.colorScheme = options.colorScheme;
     this.locale = options.locale;
     this.timezoneId = options.timezoneId;
