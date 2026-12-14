@@ -152,8 +152,6 @@ All SDKs support the following options:
 | `locale` | Browser locale (e.g. `en-US`) | `string` |
 | `timezoneId` | IANA timezone (e.g. `America/New_York`) | `string` |
 | `deviceScaleFactor` | Device scale factor (1-2) | `number` |
-| `isMobile` | Emulate a mobile device | `boolean` |
-| `hasTouch` | Emulate touch support | `boolean` |
 | `proxy` | Proxy configuration | `string` |
 | `trace` | Capture a Playwright trace | `boolean` |
 | `har` | Capture a HAR file | `boolean` |

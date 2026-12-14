@@ -57,8 +57,6 @@ class ScreenshotRequest {
     this.locale = options.locale;
     this.timezoneId = options.timezoneId;
     this.deviceScaleFactor = options.deviceScaleFactor;
-    this.isMobile = options.isMobile;
-    this.hasTouch = options.hasTouch;
     this.proxy = options.proxy;
     this.trace = options.trace;
     this.har = options.har;

@@ -48,8 +48,8 @@ class ScreenshotRequest:
                  delay_ms=None, selector=None, auto_scroll=None, headers=None,
                  cookies=None, javascript=None, css=None, device=None,
                  strict_device=None, color_scheme=None, locale=None,
-                 timezone_id=None, device_scale_factor=None, is_mobile=None,
-                 has_touch=None, proxy=None, trace=None, har=None, 
+                 timezone_id=None, device_scale_factor=None,
+                 proxy=None, trace=None, har=None,
                  return_dom=None, return_network=None, priority=None):
         self.url = url
         self.mode = mode
@@ -72,8 +72,6 @@ class ScreenshotRequest:
         self.locale = locale
         self.timezone_id = timezone_id
         self.device_scale_factor = device_scale_factor
-        self.is_mobile = is_mobile
-        self.has_touch = has_touch
         self.proxy = proxy
         self.trace = trace
         self.har = har
@@ -124,10 +122,6 @@ class ScreenshotRequest:
             data["timezoneId"] = self.timezone_id
         if self.device_scale_factor is not None:
             data["deviceScaleFactor"] = self.device_scale_factor
-        if self.is_mobile is not None:
-            data["isMobile"] = self.is_mobile
-        if self.has_touch is not None:
-            data["hasTouch"] = self.has_touch
         if self.proxy is not None:
             data["proxy"] = self.proxy
         if self.trace is not None:
